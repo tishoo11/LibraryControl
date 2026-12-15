@@ -44,6 +44,27 @@ public class LibraryServiceTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             _libraryService.CanBorrow(-1));
     }
+
+    [Test]
+    public void CalculateFine_Student_ReturnsCorrectFine()
+    {
+        
+        var mockRateService = new Mock<IDailyRateService>();
+
+        mockRateService
+            .Setup(x => x.GetDailyRate("STUDENT"))
+            .Returns(0.50m);
+
+        LibraryService libraryService = new LibraryService(mockRateService.Object);
+
+        decimal result = libraryService.CalculateFine(4, "STUDENT");
+
+        Assert.That(result, Is.EqualTo(2.00m));
+
+        mockRateService.Verify(
+        x => x.GetDailyRate("STUDENT"),
+        Times.Once);
+    }
     // Добавете тестовете от заданията:
     // 1. [TestCase] при 4, 5 и 6 заети книги.
     // 2. Assert.Throws при -1 заети книги.
