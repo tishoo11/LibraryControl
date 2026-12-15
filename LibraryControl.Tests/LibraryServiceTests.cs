@@ -65,6 +65,22 @@ public class LibraryServiceTests
         x => x.GetDailyRate("STUDENT"),
         Times.Once);
     }
+
+    [Test]
+    public void CalculateFine_ZeroDaysLate_ReturnsZeroAndDoesntCallGetDailyRate()
+    {
+        var mockRateService = new Mock<IDailyRateService>();
+
+        LibraryService libraryservice = new LibraryService(mockRateService.Object);
+
+        decimal result = libraryservice.CalculateFine(0, "STUDENT");
+        Assert.That(result, Is.EqualTo(0m));
+
+        mockRateService.Verify(
+            x => x.GetDailyRate(It.IsAny<string>()),
+            Times.Never());
+
+    }
     // Добавете тестовете от заданията:
     // 1. [TestCase] при 4, 5 и 6 заети книги.
     // 2. Assert.Throws при -1 заети книги.
